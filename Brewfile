@@ -1,1 +1,1 @@
-cask "temurin@21"
+brew "openjdk@21"

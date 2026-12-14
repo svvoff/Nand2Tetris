@@ -7,7 +7,7 @@ make setup
 make simulator
 ```
 
-`make setup` использует уже установленную Java 21 или ставит Eclipse Temurin 21 через Homebrew. Если Homebrew отсутствует, скрипт запускает его официальный установщик. При первой установке macOS может запросить пароль администратора. [Homebrew](https://brew.sh/) · [Temurin 21](https://formulae.brew.sh/cask/temurin%4021)
+`make setup` использует уже установленную Java 21 или новее либо OpenJDK из Homebrew. На чистом Mac скрипт ставит `openjdk@21` через Homebrew. Если Homebrew отсутствует, скрипт запускает его официальный установщик, который может запросить пароль администратора. `make simulator` запускает ту же Java напрямую из её папки установки. [Homebrew](https://brew.sh/) · [OpenJDK 21](https://formulae.brew.sh/formula/openjdk%4021)
 
 Если на чистом Mac команда `make` предлагает установить Xcode Command Line Tools, завершите установку и повторите `make setup`. Тот же скрипт можно запустить напрямую командой `/bin/sh scripts/setup.sh`.
 

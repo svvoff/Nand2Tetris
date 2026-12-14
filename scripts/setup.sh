@@ -25,7 +25,7 @@ stage=$(mktemp -d ./.setup.XXXXXX)
 trap 'rm -rf "$stage"' EXIT
 trap 'exit 1' HUP INT TERM
 
-if ! java_home=$(/usr/libexec/java_home -F -v 21 2>/dev/null); then
+if ! java_home=$(/usr/libexec/java_home -F -v '21+' 2>/dev/null); then
     if ! brew_path=$(find_brew); then
         printf '%s\n' 'Installing Homebrew…'
         curl --fail --silent --show-error --location --retry 3 --connect-timeout 15 \
@@ -34,9 +34,16 @@ if ! java_home=$(/usr/libexec/java_home -F -v 21 2>/dev/null); then
         /bin/bash "$stage/homebrew.sh"
         brew_path=$(find_brew) || fail 'Homebrew was not found after installation.'
     fi
-    "$brew_path" bundle install --no-upgrade --file Brewfile
-    java_home=$(/usr/libexec/java_home -F -v 21) || fail 'Java 21 was not found after Homebrew Bundle finished.'
+    brew_prefix=$("$brew_path" --prefix)
+    java_home=$brew_prefix/opt/openjdk/libexec/openjdk.jdk/Contents/Home
+    if [ ! -x "$java_home/bin/java" ]; then
+        java_home=$brew_prefix/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+        if [ ! -x "$java_home/bin/java" ]; then
+            "$brew_path" bundle install --no-upgrade --file Brewfile
+        fi
+    fi
 fi
+[ -x "$java_home/bin/java" ] || fail "Java was not found at $java_home."
 "$java_home/bin/java" -version
 
 suite_dir=./nand2tetris
@@ -74,4 +81,8 @@ fi
 
 [ -f "$tools_dir/HardwareSimulator.sh" ] || fail "Hardware Simulator was not found in $tools_dir."
 chmod u+x "$tools_dir/"*.sh
-printf '%s\n' 'Nand2Tetris is ready. Run make simulator to open Hardware Simulator.'
+if [ "${1:-}" = simulator ]; then
+    JAVA_HOME="$java_home" PATH="$java_home/bin:$PATH" "$tools_dir/HardwareSimulator.sh"
+else
+    printf '%s\n' 'Nand2Tetris is ready. Run make simulator to open Hardware Simulator.'
+fi
